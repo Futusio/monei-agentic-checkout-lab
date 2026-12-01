@@ -1,0 +1,23 @@
+# deps / build
+node_modules/
+dist/
+.build/
+infra/.build/
+
+# secrets: never in the repo
+.env
+.env.*
+!.env.example
+
+# terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+
+# local notes, not for the repo
+PLAN.local.md
+
+# local code map
+.base-ast/

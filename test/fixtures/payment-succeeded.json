@@ -1,0 +1,45 @@
+{
+  "id": "dbb9019818077dac3ff771a650af81e16108ebee",
+  "amount": 450,
+  "amountEUR": 450,
+  "currency": "EUR",
+  "orderId": "slice0-1796148848",
+  "description": "slice0 probe",
+  "accountId": "00000000-0000-0000-0000-000000000000",
+  "authorizationCode": "000000",
+  "livemode": false,
+  "status": "SUCCEEDED",
+  "statusCode": "E000",
+  "statusMessage": "Transaction approved",
+  "customer": {
+    "phone": "+34500000000"
+  },
+  "shop": {
+    "name": "My company"
+  },
+  "traceDetails": {
+    "apiKey": "pk_test_****0000",
+    "browserAccept": "*/*",
+    "countryCode": "ES",
+    "deviceType": "desktop",
+    "ip": "203.0.113.7",
+    "lang": "en",
+    "userAgent": "monei-lab/0.1"
+  },
+  "createdAt": 1796148849,
+  "updatedAt": 1796148858,
+  "expireAt": 1796753649,
+  "paymentMethod": {
+    "method": "bizum",
+    "bizum": {
+      "ibanLast4": "0001",
+      "idBizum": "21482153254074692169249591942756930",
+      "integrationType": "REST",
+      "phoneNumber": "+34500000000"
+    }
+  },
+  "nextAction": {
+    "type": "COMPLETE",
+    "redirectUrl": "https://example.com/done?id=dbb9019818077dac3ff771a650af81e16108ebee&amount=450&currency=EUR&orderId=slice0-1796148848&status=SUCCEEDED&message=Transaction%20approved"
+  }
+}
