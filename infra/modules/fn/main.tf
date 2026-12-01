@@ -14,6 +14,11 @@ variable "public" {
   type    = bool
   default = false
 }
+variable "cors_origins" {
+  description = "Web origins whose pages may call the public URL from a browser. Empty = no CORS."
+  type        = list(string)
+  default     = []
+}
 variable "statements" {
   description = "IAM permissions beyond writing its own logs"
   type        = list(object({ actions = list(string), resources = list(string) }))
@@ -87,7 +92,18 @@ resource "aws_lambda_function" "this" {
 resource "aws_lambda_function_url" "this" {
   count              = var.public ? 1 : 0
   function_name      = aws_lambda_function.this.function_name
-  authorization_type = "NONE" # the handler authenticates the caller itself (signature or token)
+  authorization_type = "NONE" # the handler authenticates the caller itself (signature, token or access code)
+
+  # CORS tells browsers which pages may read the answer. It is not access control: curl ignores it.
+  dynamic "cors" {
+    for_each = length(var.cors_origins) > 0 ? [1] : []
+    content {
+      allow_origins = var.cors_origins
+      allow_methods = ["GET", "POST"]
+      allow_headers = ["content-type", "x-demo-code"]
+      max_age       = 3600
+    }
+  }
 }
 
 # A public Function URL needs both permissions since Oct 2025; Terraform adds neither on its own.

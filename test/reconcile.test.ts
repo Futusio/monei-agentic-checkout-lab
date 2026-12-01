@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { Intent, Status } from '../src/domain/intent'
 import { decide, type PaymentEvent } from '../src/domain/reconcile'
+import { intent as stored } from './helpers'
 
-const intent = (status: Status, over: Partial<Intent> = {}): Intent => ({
-  intentId: 'in_1', status, sku: 'coffee-250g', quantity: 1, description: '1 x coffee',
-  amount: 450, currency: 'EUR', createdAt: 0, updatedAt: 0, paymentId: 'pay_1', ...over,
-})
+const intent = (status: Status, over: Partial<Intent> = {}): Intent => stored(status, { paymentId: 'pay_1', ...over })
 const event = (status: string, over: Partial<PaymentEvent> = {}): PaymentEvent => ({
   id: 'pay_1', orderId: 'in_1', status, amount: 450, currency: 'EUR', ...over,
 })

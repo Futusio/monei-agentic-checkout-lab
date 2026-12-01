@@ -7,7 +7,10 @@ export const escape = (text: string): string => text.replace(/[&<>"']/g, (char) 
 const CSS = `body{font:16px system-ui;color:#18181b;background:#f4f4f5;margin:0;min-height:100vh;display:grid;place-items:center}
 main{background:#fff;border:1px solid #d4d4d8;border-radius:12px;padding:2rem;box-sizing:border-box;width:min(26rem,calc(100vw - 2rem))}
 h1{font-size:1.25rem;margin:0}
-.total{font-size:2rem;font-weight:600;margin:.25rem 0 1.5rem}
+.total{font-size:2rem;font-weight:600;margin:.25rem 0 1rem}
+table{width:100%;border-collapse:collapse;margin-bottom:1rem;font-size:.875rem}
+td{padding:.25rem 0}
+td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 dl{display:grid;grid-template-columns:auto 1fr;gap:.5rem 1rem;margin:0;padding-top:1rem;border-top:1px solid #e4e4e7;font-size:.875rem}
 dt{color:#71717a}
 dd{margin:0;text-align:right;overflow-wrap:anywhere}

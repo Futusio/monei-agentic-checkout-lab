@@ -21,8 +21,9 @@ const time = (seconds: number): string => `${new Date(seconds * 1000).toISOStrin
 
 // GET only shows. Mail scanners and link previews fetch URLs; a GET that approved would let them spend money.
 const show = (intent: Intent): APIGatewayProxyResultV2 => {
+  const lines = intent.lines.map((line) =>
+    `<tr><td>${line.quantity} x ${escape(line.name)}</td><td>${toDecimalString(line.amount)}</td></tr>`).join('')
   const rows: [string, string | undefined][] = [
-    ['Item', intent.description],
     ['Status', intent.status],
     ['Order', intent.intentId],
     ['Payment', intent.paymentId],
@@ -36,7 +37,7 @@ const show = (intent: Intent): APIGatewayProxyResultV2 => {
   // Still open: the result arrives by webhook a few seconds after the human returns, so the page reloads itself.
   const open = intent.status === 'APPROVED' || intent.status === 'INITIATED'
   return page(200, `<h1>${HEADLINE[intent.status]}</h1><p class="total">${toDecimalString(intent.amount)} ${escape(intent.currency)}</p>
-<dl>${details}</dl>${action}`, open ? 3 : undefined)
+<table>${lines}</table><dl>${details}</dl>${action}`, open ? 3 : undefined)
 }
 
 // The human's side. Public URL; the signed token in the path is the only credential.

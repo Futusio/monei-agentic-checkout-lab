@@ -4,6 +4,18 @@ variable "alert_email" {
   default     = ""
 }
 
+variable "site_origins" {
+  description = "Where the shop page is served from: GitHub Pages, and a local server for development."
+  type        = list(string)
+  default     = ["https://futusio.github.io", "http://localhost:8421"]
+}
+
+variable "model" {
+  description = "Anthropic model behind the shop assistant."
+  type        = string
+  default     = "claude-haiku-5-5"
+}
+
 data "aws_caller_identity" "me" {}
 data "aws_region" "here" {}
 
@@ -12,6 +24,8 @@ locals {
   params          = "arn:aws:ssm:${data.aws_region.here.region}:${data.aws_caller_identity.me.account_id}:parameter/monei-lab"
   monei_key       = "/monei-lab/monei-api-key"
   approval_secret = "/monei-lab/approval-secret"
+  anthropic_key   = "/monei-lab/anthropic-key"
+  access_code     = "/monei-lab/access-code"
 }
 
 resource "aws_dynamodb_table" "intents" {
@@ -22,6 +36,20 @@ resource "aws_dynamodb_table" "intents" {
   attribute {
     name = "intentId"
     type = "S"
+  }
+}
+
+resource "aws_dynamodb_table" "usage" { # one item per day: how many chat requests the demo has served
+  name         = "monei-lab-chat-usage"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "day"
+  attribute {
+    name = "day"
+    type = "S"
+  }
+  ttl {
+    attribute_name = "expiresAt"
+    enabled        = true
   }
 }
 
@@ -65,7 +93,7 @@ resource "aws_cloudwatch_metric_alarm" "dlq" {
   alarm_actions       = [aws_sns_topic.alerts.arn]
 }
 
-# --- Four functions, four roles. Each can touch only what its job needs. ---
+# --- Five functions, five roles. Each can touch only what its job needs. ---
 
 module "intent" { # agent's backend: no public URL, called with IAM
   source   = "./modules/fn"
@@ -118,6 +146,28 @@ module "consumer" { # the only writer of final statuses. Holds no secret at all.
   ]
 }
 
+module "chat" { # the shop page's backend and the agent's host: public, authenticated by the access code
+  source       = "./modules/fn"
+  name         = "monei-lab-chat"
+  dist_dir     = "${path.root}/../dist/chat"
+  public       = true
+  cors_origins = var.site_origins
+  timeout      = 60 # up to 4 model calls of 12 s each
+  env = {
+    INTENT_FUNCTION     = module.intent.name
+    USAGE_TABLE         = aws_dynamodb_table.usage.name
+    ANTHROPIC_KEY_PARAM = local.anthropic_key
+    ACCESS_CODE_PARAM   = local.access_code
+    MODEL               = var.model
+  }
+  # No intents table, no queue, no MONEI key: it reaches orders only through the intent function.
+  statements = [
+    { actions = ["dynamodb:UpdateItem"], resources = [aws_dynamodb_table.usage.arn] },
+    { actions = ["lambda:InvokeFunction"], resources = [module.intent.arn] },
+    { actions = ["ssm:GetParameter"], resources = ["${local.params}/anthropic-key", "${local.params}/access-code"] },
+  ]
+}
+
 resource "aws_lambda_event_source_mapping" "consumer" {
   event_source_arn        = aws_sqs_queue.events.arn
   function_name           = module.consumer.arn
@@ -127,6 +177,7 @@ resource "aws_lambda_event_source_mapping" "consumer" {
 
 output "approval_url" { value = module.approval.url }
 output "webhook_url" { value = module.webhook.url }
+output "chat_url" { value = module.chat.url }
 output "intent_function" { value = module.intent.name }
 output "table" { value = aws_dynamodb_table.intents.name }
 output "dlq_url" { value = aws_sqs_queue.dlq.url }

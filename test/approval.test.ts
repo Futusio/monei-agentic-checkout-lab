@@ -29,7 +29,9 @@ describe('approval page', () => {
   it('GET shows the purchase and changes nothing', async () => {
     const response = await handler(urlEvent('GET', path))
     expect(response).toMatchObject({ statusCode: 200, headers: { 'referrer-policy': 'no-referrer', 'cache-control': 'no-store' } })
-    expect((response as { body: string }).body).toContain('4.50 EUR')
+    const { body } = response as { body: string }
+    expect(body).toContain('4.50 EUR')
+    expect(body).toContain('<td>5 x Drip coffee bag</td><td>4.50</td>')
     expect(targets()).toEqual([])
     expect(createPayment).not.toHaveBeenCalled()
   })
@@ -83,7 +85,7 @@ describe('approval page', () => {
   })
 
   it('escapes what it renders', async () => {
-    db.on(GetCommand).resolves({ Item: intent('CREATED', { description: '<script>alert(1)</script>' }) })
+    db.on(GetCommand).resolves({ Item: intent('CREATED', { lines: [{ sku: 'x', name: '<script>alert(1)</script>', quantity: 1, unitPrice: 450, amount: 450 }] }) })
     const response = (await handler(urlEvent('GET', path))) as { body: string }
     expect(response.body).not.toContain('<script>')
     expect(response.body).toContain('&lt;script&gt;')

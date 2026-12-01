@@ -10,7 +10,9 @@
     "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
     "@aws-sdk/client-dynamodb": "^3.1183.0",
+    "@aws-sdk/client-lambda": "^3.1183.0",
     "@aws-sdk/client-sqs": "^3.1183.0",
     "@aws-sdk/client-ssm": "^3.1183.0",
     "@aws-sdk/lib-dynamodb": "^3.1183.0",
@@ -18,7 +20,6 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@aws-sdk/client-lambda": "^3.1183.0",
     "@types/aws-lambda": "^8.10.164",
     "@types/node": "^22.20.7",
     "aws-sdk-client-mock": "^4.1.0",

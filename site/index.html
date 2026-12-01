@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- The page may load its own files and talk to the Lambda URL. Nothing else: no third-party script can run here. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://*.lambda-url.eu-north-1.on.aws; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Corner Coffee: agentic checkout demo</title>
+<link rel="stylesheet" href="shop.css">
+
+<header>
+  <h1>Corner Coffee <small>demo</small></h1>
+  <p>Tell the assistant what you want. It prepares the order; you approve it and pay through MONEI. Test mode: no real money moves.</p>
+</header>
+
+<form id="gate" hidden>
+  <label for="code">Access code</label>
+  <input id="code" autocomplete="off" required>
+  <button>Enter</button>
+</form>
+
+<main>
+  <section>
+    <h2>Catalog</h2>
+    <ul id="catalog"></ul>
+    <p id="limits" class="note"></p>
+  </section>
+
+  <section>
+    <h2>Assistant</h2>
+    <ol id="chat"></ol>
+    <form id="form">
+      <textarea id="input" rows="2" maxlength="2000" required placeholder="3 drip bags, 2 almond cookies and a dark chocolate"></textarea>
+      <button id="send">Send</button>
+    </form>
+
+    <div id="order" hidden>
+      <h2>Your order</h2>
+      <table id="lines"></table>
+      <p class="total"><span>Total</span> <strong id="total"></strong></p>
+      <p id="status"></p>
+      <a id="approve" target="_blank" rel="noopener noreferrer"></a>
+      <p class="note">The assistant cannot press this button: it never receives the link behind it.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <h2>Paying in test mode</h2>
+  <dl>
+    <dt>Bizum</dt><dd>phone <code>+34 500 000 000</code>. MONEI's test bank approves totals under 5 EUR and declines 5 to 10 EUR.</dd>
+    <dt>Card</dt><dd><code>4444 4444 4444 4422</code>, expiry <code>12/34</code>, CVC <code>123</code>. Any total.</dd>
+  </dl>
+</footer>
+
+<script src="config.js"></script>
+<script src="shop.js"></script>
+</html>

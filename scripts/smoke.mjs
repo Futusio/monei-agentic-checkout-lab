@@ -14,20 +14,24 @@ const agent = async (payload) => {
 const step = (name) => console.log(`ok  ${name}`)
 
 const idempotencyKey = `smoke-${Date.now()}`
-const order = { action: 'create', sku: 'coffee-250g', quantity: 1, idempotencyKey }
+const order = { action: 'create', items: [{ sku: 'drip-bag', quantity: 3 }, { sku: 'cookie', quantity: 2 }], idempotencyKey }
 
 const created = await agent(order)
 assert.equal(created.status, 'CREATED')
-assert.equal(created.total, '4.50 EUR')
-step('agent creates an intent')
+assert.equal(created.total, '3.90')
+assert.deepEqual(created.lines.map((line) => line.amount), ['2.70', '1.20'])
+step('agent creates an intent; the shop prices each line')
 
 assert.equal((await agent(order)).intentId, created.intentId)
-assert.equal((await agent({ ...order, quantity: 2 })).code, 'IDEMPOTENCY_CONFLICT')
+assert.equal((await agent({ ...order, items: [{ sku: 'drip-bag', quantity: 4 }] })).code, 'IDEMPOTENCY_CONFLICT')
 step('a retried call returns the same intent; the same key with another order is refused')
 
-assert.equal((await agent({ ...order, quantity: 500, idempotencyKey: `${idempotencyKey}-big` })).code, 'BAD_QUANTITY')
-assert.equal((await agent({ ...order, sku: 'constructor', idempotencyKey: `${idempotencyKey}-sku` })).code, 'UNKNOWN_SKU')
-step('guardrail refuses a bad quantity and an unknown product')
+const refused = async (items, suffix) => (await agent({ ...order, items, idempotencyKey: `${idempotencyKey}-${suffix}` })).code
+assert.equal(await refused([{ sku: 'drip-bag', quantity: 500 }], 'big'), 'BAD_QUANTITY')
+assert.equal(await refused([{ sku: 'constructor', quantity: 1 }], 'sku'), 'UNKNOWN_SKU')
+assert.equal(await refused([{ sku: 'kettle', quantity: 4 }], 'limit'), 'OVER_LIMIT')
+assert.equal(await refused([], 'empty'), 'EMPTY_CART')
+step('guardrail refuses a bad quantity, an unknown product, an order over the limit and an empty cart')
 
 const page = await fetch(created.approvalUrl)
 assert.equal(page.status, 200)
@@ -55,11 +59,19 @@ step('a second Approve creates nothing and lands on a page linking to the same p
 const forged = await fetch(out.webhook_url.value, {
   method: 'POST',
   headers: { 'monei-signature': 't=1,v1=00' },
-  body: JSON.stringify({ id: 'x', orderId: created.intentId, status: 'SUCCEEDED', amount: 450, currency: 'EUR' }),
+  body: JSON.stringify({ id: 'x', orderId: created.intentId, status: 'SUCCEEDED', amount: 390, currency: 'EUR' }),
 })
 assert.equal(forged.status, 401)
 assert.equal((await agent({ action: 'status', intentId: created.intentId })).status, 'INITIATED')
 step('a webhook with a forged signature is refused and changes nothing')
+
+const chat = out.chat_url.value
+assert.equal((await (await fetch(`${chat}catalog`)).json()).products.length, 15)
+for (const path of ['chat', 'status']) {
+  const anonymous = await fetch(`${chat}${path}`, { method: 'POST', body: JSON.stringify({ intentId: created.intentId }) })
+  assert.equal(anonymous.status, 401)
+}
+step('the shop page backend serves the catalog to anyone, and neither chats nor reads an order without the access code')
 
 console.log(`\nTo finish by hand: open ${approved.headers.get('location')}`)
 console.log('Pay with Bizum, phone +34500000000 (MONEI test mode). The intent becomes CAPTURED within seconds.')

@@ -8,7 +8,7 @@ const db = DynamoDBDocumentClient.from(new DynamoDBClient({}))
 export const nowSeconds = (): number => Math.floor(Date.now() / 1000)
 
 // "The condition did not hold" is an answer, not a failure. Every other error propagates.
-const held = async (write: Promise<unknown>): Promise<boolean> => {
+export const held = async (write: Promise<unknown>): Promise<boolean> => {
   try {
     await write
     return true
