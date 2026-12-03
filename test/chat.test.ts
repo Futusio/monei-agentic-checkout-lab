@@ -54,8 +54,23 @@ describe('chat handler', () => {
   it('answers a chat turn and returns the order with its approval link to the browser only', async () => {
     ask.mockResolvedValueOnce(calls('create_order', { items: [{ sku: 'drip-bag', quantity: 5 }] })).mockResolvedValueOnce(says('Ready to approve.'))
     expect(await call('POST', '/chat', chat)).toEqual({ status: 200, body: { reply: 'Ready to approve.', order: created } })
-    expect(lambda.commandCalls(InvokeCommand)[0]?.args[0].input).toMatchObject({ FunctionName: 'intent-test' })
+    const invoke = lambda.commandCalls(InvokeCommand)[0]?.args[0].input
+    expect(invoke).toMatchObject({ FunctionName: 'intent-test' })
+    expect(JSON.parse(invoke?.Payload as string)).toMatchObject({ action: 'create', owner: 'shop-page' })
     expect(JSON.stringify(ask.mock.calls)).not.toMatch(/approvalUrl|approval\.test/)
+  })
+
+  it('cuts card numbers out of every turn before the model sees the conversation', async () => {
+    const messages = [
+      { role: 'user', text: 'my card is 4444 4444 4444 4422, exp 12/34' },
+      { role: 'assistant', text: 'Please do not send card details.' },
+      { role: 'user', text: 'ok, 4444-4444-4444-4422 then. 12 drip bags, call +34 500 000 000' },
+    ]
+    expect(await call('POST', '/chat', { ...chat, messages })).toMatchObject({ status: 200 })
+    const seen = JSON.stringify(ask.mock.calls)
+    expect(seen).not.toMatch(/4444/)
+    expect(seen).toContain('my card is [card number removed], exp 12/34')
+    expect(seen).toContain('12 drip bags, call +34 500 000 000') // quantities and a phone number are not card-shaped
   })
 
   it('reads a base64 body, as a Function URL may send it', async () => {
@@ -95,7 +110,7 @@ describe('chat handler', () => {
     const { approvalUrl: _link, ...paid } = { ...created, status: 'CAPTURED' }
     replies(paid)
     expect(await call('POST', '/status', { intentId: 'in_1' })).toEqual({ status: 200, body: paid })
-    expect(JSON.parse(lambda.commandCalls(InvokeCommand)[0]?.args[0].input.Payload as string)).toEqual({ action: 'status', intentId: 'in_1' })
+    expect(JSON.parse(lambda.commandCalls(InvokeCommand)[0]?.args[0].input.Payload as string)).toEqual({ action: 'status', intentId: 'in_1', owner: 'shop-page' })
     expect(ask).not.toHaveBeenCalled()
   })
 

@@ -2,9 +2,8 @@ import { createHash, timingSafeEqual } from 'node:crypto'
 import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from 'aws-lambda'
 import { z } from 'zod'
 import { converse } from '../domain/agent'
-import { catalog, CURRENCY } from '../domain/catalog'
-import { LIMIT, MAX_QUANTITY } from '../domain/guardrail'
-import { toDecimalString } from '../domain/money'
+import type { Backend } from '../domain/agent'
+import { SHOP } from '../domain/guardrail'
 import { backend } from '../lib/backend'
 import { secret } from '../lib/config'
 import { ask } from '../lib/model'
@@ -13,17 +12,20 @@ import { withinBudget } from '../lib/usage'
 const ChatRequest = z.object({
   requestId: z.uuid(),
   intentId: z.string().max(64).optional(),
-  messages: z.array(z.object({ role: z.enum(['user', 'assistant']), text: z.string().min(1).max(2000) })).min(1).max(40)
+  // Text turns only: a browser cannot hand us a tool call or a tool result.
+  messages: z.array(z.object({ role: z.enum(['user', 'assistant']), text: z.string().min(1).max(2000) }))
+    .min(1).max(40)
     .refine((turns) => turns[0]?.role === 'user' && turns.at(-1)?.role === 'user'),
 })
+// A customer may paste a card number into the chat. Payment happens on MONEI's page, so the model never needs one:
+// any run of 13 to 19 digits is cut out before the text leaves this function. Nothing else in a coffee order is that long.
+const CARD = /\d(?:[ -]?\d){12,18}/g
+export const withoutCards = (text: string): string => text.replace(CARD, '[card number removed]')
+
 const StatusRequest = z.object({ intentId: z.string().max(64) })
 
-const SHOP = {
-  currency: CURRENCY,
-  limit: toDecimalString(LIMIT),
-  maxQuantity: MAX_QUANTITY,
-  products: [...catalog].map(([sku, product]) => ({ sku, name: product.name, price: toDecimalString(product.price) })),
-}
+// Every order made on the page belongs to the page. An order that came through the gateway is out of its reach.
+const shop: Backend = (payload) => backend({ ...payload, owner: 'shop-page' })
 
 const json = (statusCode: number, body: unknown): APIGatewayProxyResultV2 =>
   ({ statusCode, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' }, body: JSON.stringify(body) })
@@ -54,7 +56,7 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
     if (route === 'POST /status') {
       const request = StatusRequest.safeParse(body(event))
       if (!request.success) return json(400, { error: 'BAD_REQUEST' })
-      return json(200, await backend({ action: 'status', intentId: request.data.intentId })) // never carries a link
+      return json(200, await shop({ action: 'status', intentId: request.data.intentId })) // never carries a link
     }
 
     if (route === 'POST /chat') {
@@ -62,8 +64,10 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
       if (!request.success) return json(400, { error: 'BAD_REQUEST' })
       if (!(await withinBudget())) return json(429, { error: 'DAILY_LIMIT' }) // counted after validation: junk costs nothing
       const { requestId, intentId, messages } = request.data
-      const outcome = await converse(ask, backend, { turns: messages, requestId, intentId })
-      console.log(JSON.stringify({ msg: 'chat', requestId, turns: messages.length, intentId: outcome.order?.intentId }))
+      const turns = messages.map((turn) => ({ ...turn, text: withoutCards(turn.text) }))
+      const outcome = await converse(ask, shop, { turns, requestId, intentId })
+      // The log has ids and counts only, never the text of the conversation.
+      console.log(JSON.stringify({ msg: 'chat', requestId, turns: turns.length, intentId: outcome.order?.intentId }))
       return json(200, outcome)
     }
   } catch (error) {

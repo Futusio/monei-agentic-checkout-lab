@@ -19,7 +19,8 @@ const apply = async (body: string): Promise<void> => {
   console.log(JSON.stringify({ intentId: payment.orderId, paymentId: payment.id, monei: payment.status, ...decision }))
   if (decision.do === 'reject') throw new Error(decision.why)
   if (decision.do === 'ignore') return
-  const moved = await transition(payment.orderId, decision.to, { paymentId: payment.id, statusCode: payment.statusCode ?? undefined })
+  const facts = { paymentId: payment.id, statusCode: payment.statusCode ?? undefined }
+  const moved = await transition(payment.orderId, decision.to, facts)
   // Another delivery changed the intent between our read and our write. Retry: decide() will see the new state.
   if (!moved) throw new Error('intent changed concurrently')
 }

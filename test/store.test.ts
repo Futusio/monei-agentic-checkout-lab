@@ -18,6 +18,15 @@ describe('transition', () => {
     expect(write?.ExpressionAttributeValues).toMatchObject({ ':to': 'APPROVED', ':from0': 'CREATED' })
   })
 
+  it('adds the owner to the condition when the caller is an entrance', async () => {
+    db.on(UpdateCommand).resolves({})
+    await transition('in_1', 'WITHDRAWN', {}, 'gateway:gw-1')
+    const write = db.commandCalls(UpdateCommand)[0]?.args[0].input
+    expect(write?.ConditionExpression).toBe('#status IN (:from0) AND #owner = :owner')
+    expect(write?.ExpressionAttributeNames).toEqual({ '#status': 'status', '#owner': 'owner' })
+    expect(write?.ExpressionAttributeValues).toMatchObject({ ':owner': 'gateway:gw-1' })
+  })
+
   it('reports a failed condition as false and lets every other error through', async () => {
     db.on(UpdateCommand).rejectsOnce(conditionFailed()).rejects(new Error('ThrottlingException'))
     expect(await transition('in_1', 'APPROVED')).toBe(false)

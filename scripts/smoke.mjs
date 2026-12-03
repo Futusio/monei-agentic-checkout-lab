@@ -7,8 +7,10 @@ import { InvokeCommand, LambdaClient } from '@aws-sdk/client-lambda'
 const out = JSON.parse(execSync('terraform -chdir=infra output -json', { encoding: 'utf8' }))
 const lambda = new LambdaClient({})
 
+// Every entrance names itself as the owner of its orders. This script is one more entrance.
 const agent = async (payload) => {
-  const res = await lambda.send(new InvokeCommand({ FunctionName: out.intent_function.value, Payload: JSON.stringify(payload) }))
+  const call = { ...payload, owner: 'smoke' }
+  const res = await lambda.send(new InvokeCommand({ FunctionName: out.intent_function.value, Payload: JSON.stringify(call) }))
   return JSON.parse(Buffer.from(res.Payload).toString())
 }
 const step = (name) => console.log(`ok  ${name}`)
@@ -73,5 +75,45 @@ for (const path of ['chat', 'status']) {
 }
 step('the shop page backend serves the catalog to anyone, and neither chats nor reads an order without the access code')
 
+// --- The entrance for outside agents: MCP over AgentCore Gateway. It is public, so nothing below is signed.
+// Each run spends 3 of the entrance's 20 order calls a day.
+const mcp = (method, params) => fetch(out.gateway_url.value, {
+  method: 'POST',
+  headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+  body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+})
+const tool = async (name, args) => {
+  const reply = await (await mcp('tools/call', { name: `shop___${name}`, arguments: args })).json()
+  return JSON.parse(reply.result.content[0].text)
+}
+
+const { tools } = (await (await mcp('tools/list')).json()).result
+assert.deepEqual(tools.map((t) => t.name).sort(), ['cancel_order', 'create_order', 'get_order', 'list_products'].map((t) => `shop___${t}`))
+assert.equal(/"(price|idempotencyKey|owner|limit)":/.test(JSON.stringify(tools)), false)
+step('the gateway lists four tools to a caller with no credentials; none takes a price, a limit, an owner or an idempotency key')
+
+assert.equal((await tool('list_products', {})).limit, '20.00')
+assert.equal((await tool('create_order', { items: [{ sku: 'kettle', quantity: 1 }], limit: 15000 })).code, 'OVER_LIMIT')
+step('the public entrance has its own order limit, 20.00 EUR, and the caller cannot raise it')
+
+const cookies = { items: [{ sku: 'cookie', quantity: 2 }], idempotencyKey }
+const outside = await tool('create_order', cookies)
+const second = await tool('create_order', cookies)
+assert.equal(outside.total, '1.20')
+assert.match(outside.approvalUrl, /\/a\/in_/)
+assert.equal(new Set([created.intentId, outside.intentId, second.intentId]).size, 3)
+step('an outside agent orders through the gateway; the shop makes the order id, so a key the caller sends is ignored')
+
+assert.equal((await agent({ action: 'status', intentId: outside.intentId })).code, 'NOT_FOUND')
+assert.equal((await tool('get_order', { intentId: created.intentId })).code, 'NOT_FOUND')
+assert.equal((await tool('cancel_order', { intentId: created.intentId })).code, 'NOT_FOUND')
+assert.equal((await agent({ action: 'status', intentId: created.intentId })).status, 'INITIATED')
+step('neither entrance can read or cancel the other\'s order')
+
+assert.equal((await tool('cancel_order', { intentId: outside.intentId })).status, 'WITHDRAWN')
+assert.equal((await tool('cancel_order', { intentId: second.intentId })).status, 'WITHDRAWN')
+assert.match(await (await fetch(outside.approvalUrl)).text(), /replaced or removed/)
+step('the outside agent cancels its own orders, and their approval links stop working')
+
 console.log(`\nTo finish by hand: open ${approved.headers.get('location')}`)
-console.log('Pay with Bizum, phone +34500000000 (MONEI test mode). The intent becomes CAPTURED within seconds.')
+console.log('Pay with MONEI\'s test card 4444 4444 4444 4422 (12/34, 123). The intent becomes CAPTURED within seconds.')

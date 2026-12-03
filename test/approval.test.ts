@@ -31,6 +31,8 @@ describe('approval page', () => {
     expect(response).toMatchObject({ statusCode: 200, headers: { 'referrer-policy': 'no-referrer', 'cache-control': 'no-store' } })
     const { body } = response as { body: string }
     expect(body).toContain('4.50 EUR')
+    expect(body).toContain('Pay to Corner Coffee')
+    expect(body).toContain('test mode')
     expect(body).toContain('<td>5 x Drip coffee bag</td><td>4.50</td>')
     expect(targets()).toEqual([])
     expect(createPayment).not.toHaveBeenCalled()
@@ -61,6 +63,16 @@ describe('approval page', () => {
       { ':paymentId': 'pay_1', ':paymentUrl': 'https://secure.monei.com/payments/pay_1' })
     expect(createPayment).toHaveBeenCalledWith(expect.objectContaining(
       { amount: 450, currency: 'EUR', orderId: 'in_1', callbackUrl: 'https://webhook.test/', completeUrl: `https://approval.test${path}` }))
+    const { expireAt } = createPayment.mock.calls[0]![0] as { expireAt: number }
+    expect(expireAt - nowSeconds()).toBeGreaterThan(29 * 60) // not MONEI's default of 7 days
+    expect(expireAt - nowSeconds()).toBeLessThanOrEqual(30 * 60)
+  })
+
+  it('a failed payment keeps the link to its payment page, a payment that was never created has none', async () => {
+    db.on(GetCommand).resolves({ Item: intent('FAILED', { paymentUrl: 'https://secure.monei.com/payments/pay_1' }) })
+    expect(((await handler(urlEvent('GET', path))) as { body: string }).body).toContain('Try the payment again')
+    db.on(GetCommand).resolves({ Item: intent('FAILED') })
+    expect(((await handler(urlEvent('GET', path))) as { body: string }).body).not.toContain('<a class="pay"')
   })
 
   it('a second Approve creates no second payment and lands on the page that links to the first one', async () => {

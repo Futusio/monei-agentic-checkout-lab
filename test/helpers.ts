@@ -8,9 +8,9 @@ export const APPROVAL_SECRET = 'approval-secret-fake'
 export const ACCESS_CODE = 'access-code-fake'
 
 export const intent = (status: Status, over: Partial<Intent> = {}): Intent => ({
-  intentId: 'in_1', status, description: 'Coffee shop order: 5 items',
+  intentId: 'in_1', owner: 'shop-page', status, description: 'Coffee shop order: 5 items',
   lines: [{ sku: 'drip-bag', name: 'Drip coffee bag', quantity: 5, unitPrice: 90, amount: 450 }],
-  amount: 450, currency: 'EUR', createdAt: 0, updatedAt: 0, ...over,
+  amount: 450, currency: 'EUR', createdAt: 0, updatedAt: 0, deleteAfter: 2_592_000, ...over,
 })
 
 // A Lambda Function URL request, reduced to the fields the handlers read.

@@ -2,7 +2,7 @@
 import { rmSync } from 'node:fs'
 import { build } from 'esbuild'
 
-const functions = ['intent', 'approval', 'webhook', 'consumer', 'chat']
+const functions = ['intent', 'approval', 'webhook', 'consumer', 'chat', 'gateway']
 
 rmSync('dist', { recursive: true, force: true }) // a stale file would be zipped and shipped
 

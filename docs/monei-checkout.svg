@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 976 752" role="img" aria-labelledby="monei-checkout-title monei-checkout-desc">
+<title id="monei-checkout-title">The same control points, with MONEI as the PSP</title>
+<desc id="monei-checkout-desc">Sequence diagram of this prototype: an outside agent calls create_order through AgentCore Gateway, the shop backend prices the cart and returns a signed approval link, the buyer approves, the backend creates a MONEI payment, the buyer pays with Bizum or a card, and MONEI sends a signed callback that marks the order captured.</desc>
+<defs>
+<marker id="monei-checkout-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+<marker id="monei-checkout-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#eb6c36"/></marker>
+</defs>
+<rect width="976" height="752" fill="#f5f5f5"/>
+<text x="16" y="32" fill="#4f5d75" font-size="12" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" letter-spacing="0.12em">THIS PROTOTYPE · RUN LIVE IN MONEI TEST MODE</text>
+<text x="16" y="68" fill="#2d3142" font-size="28" font-family="'Instrument Serif', Georgia, 'Times New Roman', serif">The same control points, with MONEI as the PSP</text>
+<line x1="104" y1="152" x2="104" y2="672" stroke="rgba(45,49,66,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="296" y1="152" x2="296" y2="672" stroke="rgba(45,49,66,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="488" y1="152" x2="488" y2="672" stroke="rgba(45,49,66,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="680" y1="152" x2="680" y2="672" stroke="rgba(45,49,66,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="872" y1="152" x2="872" y2="672" stroke="rgba(45,49,66,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="296" y1="200" x2="488" y2="200" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#monei-checkout-arrow)"/>
+<line x1="488" y1="248" x2="680" y2="248" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#monei-checkout-arrow)"/>
+<line x1="680" y1="296" x2="296" y2="296" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#monei-checkout-arrow)"/>
+<line x1="296" y1="344" x2="104" y2="344" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#monei-checkout-arrow)"/>
+<line x1="104" y1="392" x2="680" y2="392" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#monei-checkout-arrow)"/>
+<path d="M 680 416 H 708 Q 716 416 716 424 V 440 Q 716 448 708 448 H 680" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#monei-checkout-arrow)"/>
+<line x1="680" y1="496" x2="872" y2="496" stroke="#eb6c36" stroke-width="1.4" marker-end="url(#monei-checkout-arrow-accent)"/>
+<line x1="104" y1="544" x2="872" y2="544" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#monei-checkout-arrow)"/>
+<line x1="872" y1="592" x2="680" y2="592" stroke="#eb6c36" stroke-width="1.4" marker-end="url(#monei-checkout-arrow-accent)"/>
+<path d="M 680 616 H 708 Q 716 616 716 624 V 640 Q 716 648 708 648 H 680" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#monei-checkout-arrow)"/>
+<rect x="308" y="176" width="168" height="16" rx="2" fill="#f5f5f5"/><text x="392" y="188" fill="#4f5d75" font-size="12" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" text-anchor="middle">1 · MCP: CREATE_ORDER</text>
+<rect x="500" y="224" width="168" height="16" rx="2" fill="#f5f5f5"/><text x="584" y="236" fill="#4f5d75" font-size="12" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" text-anchor="middle">INVOKE · PRICE, LIMIT</text>
+<rect x="492" y="272" width="184" height="16" rx="2" fill="#f5f5f5"/><text x="584" y="284" fill="#4f5d75" font-size="12" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" text-anchor="middle">2 · ORDER + SIGNED LINK</text>
+<rect x="130" y="320" width="140" height="16" rx="2" fill="#f5f5f5"/><text x="200" y="332" fill="#4f5d75" font-size="12" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" text-anchor="middle">LINK TO ITS HUMAN</text>
+<rect x="126" y="368" width="148" height="16" rx="2" fill="#f5f5f5"/><text x="200" y="380" fill="#4f5d75" font-size="12" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" text-anchor="middle">3 · APPROVE (POST)</text>
+<text x="728" y="436" fill="#4f5d75" font-size="12" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">STATUS: APPROVED</text>
+<rect x="702" y="472" width="148" height="16" rx="2" fill="#f5f5f5"/><text x="776" y="484" fill="#eb6c36" font-size="12" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" text-anchor="middle">4 · CREATE PAYMENT</text>
+<rect x="112" y="520" width="176" height="16" rx="2" fill="#f5f5f5"/><text x="200" y="532" fill="#4f5d75" font-size="12" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" text-anchor="middle">5 · BIZUM OR CARD, SCA</text>
+<rect x="698" y="568" width="156" height="16" rx="2" fill="#f5f5f5"/><text x="776" y="580" fill="#eb6c36" font-size="12" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" text-anchor="middle">6 · SIGNED CALLBACK</text>
+<text x="728" y="636" fill="#4f5d75" font-size="12" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">STATUS: CAPTURED</text>
+<rect x="16" y="88" width="176" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="16" y="88" width="176" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="104" y="116" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">Buyer</text>
+<text x="104" y="136" fill="#4f5d75" font-size="12" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">the agent's human</text>
+<rect x="208" y="88" width="176" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="208" y="88" width="176" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="296" y="116" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">Outside agent</text>
+<text x="296" y="136" fill="#4f5d75" font-size="12" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">any MCP client, no sign-in</text>
+<rect x="400" y="88" width="176" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="400" y="88" width="176" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="488" y="116" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">AgentCore Gateway</text>
+<text x="488" y="136" fill="#4f5d75" font-size="12" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">MCP · public address</text>
+<rect x="592" y="88" width="176" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="592" y="88" width="176" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="680" y="116" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">Shop backend</text>
+<text x="680" y="136" fill="#4f5d75" font-size="12" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">Lambda · DynamoDB · SQS</text>
+<rect x="784" y="88" width="176" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="784" y="88" width="176" height="64" rx="6" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1"/>
+<text x="872" y="116" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">MONEI</text>
+<text x="872" y="136" fill="#4f5d75" font-size="12" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">Bizum · cards · SCA</text>
+<line x1="16" y1="696" x2="960" y2="696" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+<line x1="16" y1="720" x2="48" y2="720" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#monei-checkout-arrow)"/>
+<text x="60" y="724" fill="#4f5d75" font-size="12" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">Call</text>
+<line x1="124" y1="720" x2="156" y2="720" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#monei-checkout-arrow)"/>
+<text x="168" y="724" fill="#4f5d75" font-size="12" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">Return</text>
+<line x1="248" y1="720" x2="280" y2="720" stroke="#eb6c36" stroke-width="1.2" marker-end="url(#monei-checkout-arrow-accent)"/>
+<text x="292" y="724" fill="#4f5d75" font-size="12" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">MONEI in the connector&#8217;s place</text>
+</svg>

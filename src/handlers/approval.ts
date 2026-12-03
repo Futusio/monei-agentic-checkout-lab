@@ -1,5 +1,6 @@
 import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from 'aws-lambda'
 import type { Intent, Status } from '../domain/intent'
+import { SELLER, TEST_MODE } from '../domain/guardrail'
 import { toDecimalString } from '../domain/money'
 import { verifyToken } from '../domain/token'
 import { env, secret } from '../lib/config'
@@ -15,8 +16,11 @@ const HEADLINE: Record<Status, string> = {
   FAILED: 'Payment failed',
   CANCELED: 'Payment canceled',
   EXPIRED: 'Payment expired',
+  WITHDRAWN: 'This order was replaced or removed',
 }
 const FORM = '<form method="post"><button>Approve and pay</button></form>'
+// MONEI keeps an unpaid payment open for 7 days by default. An order approved for a few minutes must not stay payable for a week.
+const PAYMENT_TTL = 30 * 60
 const time = (seconds: number): string => `${new Date(seconds * 1000).toISOString().slice(0, 16).replace('T', ' ')} UTC`
 
 // GET only shows. Mail scanners and link previews fetch URLs; a GET that approved would let them spend money.
@@ -32,12 +36,17 @@ const show = (intent: Intent): APIGatewayProxyResultV2 => {
     ['Updated', time(intent.updatedAt)],
   ]
   const details = rows.filter(([, value]) => value).map(([name, value]) => `<dt>${name}</dt><dd>${escape(value!)}</dd>`).join('')
+  const payable = (intent.status === 'INITIATED' || intent.status === 'FAILED') && intent.paymentUrl
+  const label = intent.status === 'FAILED' ? 'Try the payment again' : 'Continue to payment'
   const action = intent.status === 'CREATED' ? FORM
-    : intent.status === 'INITIATED' && intent.paymentUrl ? `<a class="pay" href="${escape(intent.paymentUrl)}">Continue to payment</a>` : ''
+    : payable ? `<a class="pay" href="${escape(intent.paymentUrl!)}">${label}</a>` : ''
   // Still open: the result arrives by webhook a few seconds after the human returns, so the page reloads itself.
   const open = intent.status === 'APPROVED' || intent.status === 'INITIATED'
-  return page(200, `<h1>${HEADLINE[intent.status]}</h1><p class="total">${toDecimalString(intent.amount)} ${escape(intent.currency)}</p>
-<table>${lines}</table><dl>${details}</dl>${action}`, open ? 3 : undefined)
+  const total = `${toDecimalString(intent.amount)} ${escape(intent.currency)}`
+  // Seller, lines and total sit on one screen with the button: what the human agrees to pay, and to whom.
+  const body = `<h1>${HEADLINE[intent.status]}</h1><p class="payee">Pay to ${escape(SELLER)}. Total, taxes included:</p>
+<p class="total">${total}</p><table>${lines}</table><dl>${details}</dl>${action}<p class="note">${TEST_MODE}</p>`
+  return page(200, body, open ? 3 : undefined)
 }
 
 // The human's side. Public URL; the signed token in the path is the only credential.
@@ -46,7 +55,9 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
   const link = verifyToken(await secret('APPROVAL_SECRET_PARAM'), token, nowSeconds())
   const intent = link ? await getIntent(link.intentId) : undefined
   // An expired link can no longer approve. It still shows the result: MONEI sends the human back here after paying.
-  if (!intent || (link?.expired && intent.status === 'CREATED')) return page(403, '<p>This approval link is invalid or has expired.</p>')
+  if (!intent || (link?.expired && intent.status === 'CREATED')) {
+    return page(403, '<p>This approval link is invalid or has expired.</p>')
+  }
 
   if (event.requestContext.http.method !== 'POST') return show(intent)
 
@@ -61,6 +72,7 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
       currency: intent.currency,
       orderId: intent.intentId, // our key on MONEI's side: the webhook finds the intent by it
       description: intent.description,
+      expireAt: nowSeconds() + PAYMENT_TTL,
       callbackUrl: env('WEBHOOK_URL'),
       completeUrl: here,
       failUrl: here,

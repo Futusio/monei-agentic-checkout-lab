@@ -56,28 +56,79 @@ describe('agent loop', () => {
     expect(toolResults()).toContain('OVER_LIMIT')
   })
 
+  it('sends the customer\'s budget to the shop and retries smaller when the shop says OVER_BUDGET', async () => {
+    backend.mockResolvedValueOnce({ ok: false, code: 'OVER_BUDGET', total: '7.00' }).mockResolvedValueOnce(created)
+    ask.mockResolvedValueOnce(calls('create_order', { items: [{ sku: 'chocolate', quantity: 2 }, ...cart], budget_cents: 500 }))
+      .mockResolvedValueOnce(calls('create_order', { items: cart, budget_cents: 500 }, 'tu_2')).mockResolvedValueOnce(says('Done, 4.50.'))
+    expect((await converse(ask, backend, { turns, requestId })).order).toMatchObject({ total: '4.50' })
+    expect(backend.mock.calls.map(([payload]) => (payload as { budget: number }).budget)).toEqual([500, 500])
+    expect(JSON.stringify(ask.mock.calls[1]?.[0].messages[2]?.content)).toContain('7.00') // the first tool result: the model learns by how much it missed
+  })
+
+  it('a new order replaces the one on the page, and a second one in the same request replaces the first', async () => {
+    backend.mockResolvedValueOnce({ ...created, approvalUrl: undefined }) // the status read
+      .mockResolvedValueOnce({ ...created, intentId: 'in_2' }).mockResolvedValueOnce({ ...created, intentId: 'in_3' })
+    ask.mockResolvedValueOnce(calls('create_order', { items: cart })).mockResolvedValueOnce(calls('create_order', { items: cart }, 'tu_2')).mockResolvedValueOnce(says('done'))
+    await converse(ask, backend, { turns, requestId, intentId: 'in_1' })
+    expect(backend.mock.calls.slice(1).map(([payload]) => (payload as { replaces: string }).replaces)).toEqual(['in_1', 'in_2'])
+  })
+
+  it('clear_order withdraws the order the page shows, never one the model names', async () => {
+    backend.mockResolvedValueOnce({ ...created, approvalUrl: undefined }).mockResolvedValueOnce({ ...created, status: 'WITHDRAWN', approvalUrl: undefined })
+    ask.mockResolvedValueOnce(calls('clear_order', { intentId: 'in_someone_else' })).mockResolvedValueOnce(says('Cleared.'))
+    expect((await converse(ask, backend, { turns, requestId, intentId: 'in_1' })).order).toMatchObject({ intentId: 'in_1', status: 'WITHDRAWN' })
+    expect(backend).toHaveBeenLastCalledWith({ action: 'withdraw', intentId: 'in_1' })
+  })
+
+  it('clear_order with nothing on the page does not call the shop', async () => {
+    ask.mockResolvedValueOnce(calls('clear_order', {})).mockResolvedValueOnce(says('Nothing to clear.'))
+    await converse(ask, backend, { turns, requestId })
+    expect(backend).not.toHaveBeenCalled()
+    expect(toolResults()).toContain('NO_ORDER')
+  })
+
   it('gives every order created in one request its own idempotency key', async () => {
     ask.mockResolvedValueOnce(calls('create_order', { items: cart })).mockResolvedValueOnce(calls('create_order', { items: cart }, 'tu_2')).mockResolvedValueOnce(says('done'))
     await converse(ask, backend, { turns, requestId })
     expect(backend.mock.calls.map(([payload]) => (payload as { idempotencyKey: string }).idempotencyKey)).toEqual([`${requestId}:0`, `${requestId}:1`])
   })
 
-  it('reads the status of the order the browser named, or of the one just created', async () => {
-    const paid = { ...created, status: 'CAPTURED' as const, approvalUrl: undefined }
-    backend.mockResolvedValue(paid)
-    ask.mockResolvedValueOnce(calls('get_order_status', {})).mockResolvedValueOnce(says('It is paid.'))
-    expect(await converse(ask, backend, { turns, requestId, intentId: 'in_1' })).toMatchObject({ order: { status: 'CAPTURED' } })
+  it('tells the model which order is on the page, read from the shop and not from the browser', async () => {
+    backend.mockResolvedValueOnce({ ...created, approvalUrl: undefined })
+    ask.mockResolvedValueOnce(says('You have 5 drip bags waiting.'))
+    await converse(ask, backend, { turns, requestId, intentId: 'in_1' })
     expect(backend).toHaveBeenCalledExactlyOnceWith({ action: 'status', intentId: 'in_1' })
+    expect(ask.mock.calls[0]?.[0].system).toMatch(/status CREATED:\n- 5 x drip-bag\ncreate_order replaces it/)
   })
 
-  it.each([
-    ['get_order_status', 'NO_ORDER'], // nothing was ordered yet
-    ['refund_order', 'UNKNOWN_TOOL'],
-  ])('answers %s with %s without calling the shop', async (tool, code) => {
-    ask.mockResolvedValueOnce(calls(tool, {})).mockResolvedValueOnce(says('sorry'))
+  it('tells the model that an order past approval cannot be changed', async () => {
+    backend.mockResolvedValueOnce({ ...created, status: 'CAPTURED' as const, approvalUrl: undefined })
+    ask.mockResolvedValueOnce(says('It is paid.'))
+    await converse(ask, backend, { turns, requestId, intentId: 'in_1' })
+    expect(ask.mock.calls[0]?.[0].system).toMatch(/status CAPTURED:[^]*cannot be changed/)
+  })
+
+  it('says nothing about an order when the browser names none or an unknown one', async () => {
+    backend.mockResolvedValueOnce({ ok: false, code: 'NOT_FOUND' })
+    ask.mockResolvedValue(says('ok'))
+    await converse(ask, backend, { turns, requestId, intentId: 'in_gone' })
+    await converse(ask, backend, { turns, requestId })
+    expect(ask.mock.calls.map(([request]) => request.system).join()).not.toMatch(/on the customer's page/)
+  })
+
+  it('treats a withdrawn order as an empty page', async () => {
+    backend.mockResolvedValueOnce({ ...created, status: 'WITHDRAWN', approvalUrl: undefined }).mockResolvedValueOnce(created)
+    ask.mockResolvedValueOnce(calls('create_order', { items: cart })).mockResolvedValueOnce(says('done'))
+    await converse(ask, backend, { turns, requestId, intentId: 'in_1' })
+    expect(ask.mock.calls[0]?.[0].system).not.toMatch(/on the customer's page/)
+    expect(backend.mock.calls[1]?.[0]).toMatchObject({ action: 'create', replaces: undefined })
+  })
+
+  it('answers a tool it does not have with UNKNOWN_TOOL without calling the shop', async () => {
+    ask.mockResolvedValueOnce(calls('refund_order', {})).mockResolvedValueOnce(says('sorry'))
     await converse(ask, backend, { turns, requestId })
     expect(backend).not.toHaveBeenCalled()
-    expect(toolResults()).toContain(code)
+    expect(toolResults()).toContain('UNKNOWN_TOOL')
   })
 
   it('leaves a malformed tool call to the guardrail instead of crashing', async () => {
@@ -88,7 +139,7 @@ describe('agent loop', () => {
   })
 
   it('stops a model that never stops calling tools', async () => {
-    ask.mockResolvedValue(calls('get_order_status', {}))
+    ask.mockResolvedValue(calls('refund_order', {}))
     expect((await converse(ask, backend, { turns, requestId })).reply).toMatch(/could not finish/)
     expect(ask).toHaveBeenCalledTimes(4)
   })

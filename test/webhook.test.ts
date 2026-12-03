@@ -19,10 +19,22 @@ beforeEach(() => {
   ssm.on(GetParameterCommand).resolves({ Parameter: { Value: MONEI_KEY } })
 })
 
+const queued = (): string => sqs.commandCalls(SendMessageCommand)[0]?.args[0].input.MessageBody ?? ''
+
 describe('webhook', () => {
-  it('enqueues the exact bytes of a correctly signed callback', async () => {
+  it('enqueues the six fields the consumer acts on, and nothing about the payer', async () => {
     expect(await post(body, moneiSignature(body))).toMatchObject({ statusCode: 200 })
-    expect(sqs.commandCalls(SendMessageCommand)[0]?.args[0].input).toEqual({ QueueUrl: 'https://sqs.test/queue', MessageBody: body })
+    expect(sqs.commandCalls(SendMessageCommand)[0]?.args[0].input.QueueUrl).toBe('https://sqs.test/queue')
+    expect(JSON.parse(queued())).toEqual({
+      id: 'dbb9019818077dac3ff771a650af81e16108ebee', orderId: 'slice0-1796148848', status: 'SUCCEEDED', amount: 450, currency: 'EUR', statusCode: 'E000',
+    })
+    expect(body).toContain('+34500000000') // the callback did carry the payer's phone
+    expect(queued()).not.toMatch(/500000000|203\.0\.113|ibanLast4/)
+  })
+
+  it('enqueues an empty event for a signed body with no payment in it, so the consumer sends it to the DLQ', async () => {
+    expect(await post('null', moneiSignature('null'))).toMatchObject({ statusCode: 200 })
+    expect(queued()).toBe('{}')
   })
 
   it('accepts a base64-encoded body', async () => {

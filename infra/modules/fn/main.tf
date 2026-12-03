@@ -19,6 +19,11 @@ variable "cors_origins" {
   type        = list(string)
   default     = []
 }
+variable "concurrency" {
+  description = "Most copies that may run at once. -1 = no limit of its own."
+  type        = number
+  default     = -1
+}
 variable "statements" {
   description = "IAM permissions beyond writing its own logs"
   type        = list(object({ actions = list(string), resources = list(string) }))
@@ -81,6 +86,8 @@ resource "aws_lambda_function" "this" {
   source_code_hash = data.archive_file.this.output_base64sha256
   timeout          = var.timeout
   memory_size      = 256
+
+  reserved_concurrent_executions = var.concurrency
 
   environment {
     variables = var.env

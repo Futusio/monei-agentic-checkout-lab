@@ -29,19 +29,22 @@ export const getIntent = async (intentId: string): Promise<Intent | undefined> =
 
 // The state machine is enforced inside DynamoDB, in one atomic write. Read-then-write in our code
 // would let two concurrent callers both pass the check. false = the intent was not in an allowed status.
+// With an owner, the same write also refuses an order that came through another entrance.
 type Change = { paymentId?: string; paymentUrl?: string; statusCode?: string }
-export const transition = (intentId: string, to: Target, set: Change = {}): Promise<boolean> => {
+export const transition = (intentId: string, to: Target, set: Change = {}, owner?: string): Promise<boolean> => {
   const from = ALLOWED_FROM[to]
   const extra = Object.entries(set).filter(([, value]) => value !== undefined)
   return held(db.send(new UpdateCommand({
     TableName: env('TABLE'),
     Key: { intentId },
     UpdateExpression: ['SET #status = :to', 'updatedAt = :now', ...extra.map(([key]) => `${key} = :${key}`)].join(', '),
-    ConditionExpression: `#status IN (${from.map((_, i) => `:from${i}`).join(', ')})`,
-    ExpressionAttributeNames: { '#status': 'status' }, // "status" is a DynamoDB reserved word
+    ConditionExpression: `#status IN (${from.map((_, i) => `:from${i}`).join(', ')})${owner ? ' AND #owner = :owner' : ''}`,
+    // "status" and "owner" are DynamoDB reserved words
+    ExpressionAttributeNames: { '#status': 'status', ...(owner && { '#owner': 'owner' }) },
     ExpressionAttributeValues: {
       ':to': to,
       ':now': nowSeconds(),
+      ...(owner && { ':owner': owner }),
       ...Object.fromEntries(extra.map(([key, value]) => [`:${key}`, value])),
       ...Object.fromEntries(from.map((status, i) => [`:from${i}`, status])),
     },
