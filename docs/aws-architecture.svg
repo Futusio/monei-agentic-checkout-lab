@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1164 772" role="img" aria-labelledby="aws-architecture-title aws-architecture-desc">
+<title id="aws-architecture-title">The prototype on AWS</title>
+<desc id="aws-architecture-desc">Layout of the prototype: two entrances lead to one order function, then human approval, payment at MONEI, the callback, a queue and the final status written to the table.</desc>
+<defs><marker id="map-arr" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 9 4, 0 8" fill="rgb(88, 96, 112)" stroke-width="1px"/></marker><marker id="map-arr-on" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 9 4, 0 8" fill="rgb(191, 79, 39)" stroke-width="1px"/></marker></defs>
+<rect width="1164" height="772" rx="10" fill="rgb(245, 244, 239)"/>
+<text x="26" y="28" fill="rgb(138, 145, 160)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5px" font-weight="500" letter-spacing="1.26px" text-anchor="start">1 · ORDER: TWO ENTRANCES, ONE ORDER FUNCTION</text>
+<text x="26" y="420" fill="rgb(138, 145, 160)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5px" font-weight="500" letter-spacing="1.26px" text-anchor="start">2 · APPROVAL AND PAYMENT</text>
+<text x="26" y="664" fill="rgb(138, 145, 160)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5px" font-weight="500" letter-spacing="1.26px" text-anchor="start">3 · SHARED BY ALL FUNCTIONS</text>
+<path d="M210,78 L258,78" fill="none" stroke="rgb(88, 96, 112)" stroke-width="1.4px" marker-end="url(&quot;#map-arr&quot;)"/>
+<path d="M442,78 L490,78" fill="none" stroke="rgb(88, 96, 112)" stroke-width="1.4px" marker-end="url(&quot;#map-arr&quot;)"/>
+<path d="M310,112 L310,186 Q310,194 318,194 L490,194" fill="none" stroke="rgb(88, 96, 112)" stroke-width="1.4px" marker-end="url(&quot;#map-arr&quot;)"/>
+<path d="M390,112 L390,128 Q390,136 398,136 L690,136 Q698,136 698,144 L698,174 Q698,182 706,182 L722,182" fill="none" stroke="rgb(88, 96, 112)" stroke-width="1.4px" marker-end="url(&quot;#map-arr&quot;)"/>
+<path d="M210,310 L258,310" fill="none" stroke="rgb(88, 96, 112)" stroke-width="1.4px" marker-end="url(&quot;#map-arr&quot;)"/>
+<path d="M442,310 L490,310" fill="none" stroke="rgb(88, 96, 112)" stroke-width="1.4px" marker-end="url(&quot;#map-arr&quot;)"/>
+<path d="M582,276 L582,228" fill="none" stroke="rgb(88, 96, 112)" stroke-width="1.4px" marker-end="url(&quot;#map-arr&quot;)"/>
+<path d="M674,310 L690,310 Q698,310 698,302 L698,214 Q698,206 706,206 L722,206" fill="none" stroke="rgb(88, 96, 112)" stroke-width="1.4px" marker-end="url(&quot;#map-arr&quot;)"/>
+<path d="M906,194 L954,194" fill="none" stroke="rgb(88, 96, 112)" stroke-width="1.4px" marker-end="url(&quot;#map-arr&quot;)"/>
+<path d="M350,436 L350,408 Q350,400 358,400 L922,400 Q930,400 930,392 L930,224 Q930,216 938,216 L954,216" fill="none" stroke="rgb(88, 96, 112)" stroke-width="1.4px" marker-end="url(&quot;#map-arr&quot;)"/>
+<path d="M1046,298 L1046,228" fill="none" stroke="rgb(88, 96, 112)" stroke-width="1.4px" marker-end="url(&quot;#map-arr&quot;)"/>
+<path d="M1046,436 L1046,366" fill="none" stroke="rgb(88, 96, 112)" stroke-width="1.4px" marker-end="url(&quot;#map-arr&quot;)"/>
+<path d="M210,470 L258,470" fill="none" stroke="rgb(88, 96, 112)" stroke-width="1.4px" marker-end="url(&quot;#map-arr&quot;)"/>
+<path d="M442,470 L490,470" fill="none" stroke="rgb(88, 96, 112)" stroke-width="1.4px" marker-end="url(&quot;#map-arr&quot;)"/>
+<path d="M118,504 L118,520 Q118,528 126,528 L574,528 Q582,528 582,520 L582,504" fill="none" stroke="rgb(88, 96, 112)" stroke-width="1.4px" marker-end="url(&quot;#map-arr&quot;)"/>
+<path d="M674,470 L722,470" fill="none" stroke="rgb(88, 96, 112)" stroke-width="1.4px" marker-end="url(&quot;#map-arr&quot;)"/>
+<path d="M906,470 L954,470" fill="none" stroke="rgb(88, 96, 112)" stroke-width="1.4px" marker-end="url(&quot;#map-arr&quot;)"/>
+<path d="M1046,504 L1046,552" fill="none" stroke="rgb(88, 96, 112)" stroke-width="1.4px" marker-end="url(&quot;#map-arr&quot;)"/>
+<path d="M954,586 L906,586" fill="none" stroke="rgb(88, 96, 112)" stroke-width="1.4px" marker-end="url(&quot;#map-arr&quot;)"/>
+<g>
+<rect x="26" y="44" width="184" height="68" rx="20" fill="rgb(227, 235, 250)" stroke="rgb(42, 86, 165)" stroke-width="1.2px"/>
+<text x="40" y="63" fill="rgb(88, 96, 112)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10px" font-weight="500" letter-spacing="0.8px" text-anchor="start">BROWSER</text>
+<text x="40" y="85" fill="rgb(31, 36, 48)" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15px" font-weight="600" text-anchor="start">Shop page</text>
+<text x="40" y="102" fill="rgb(88, 96, 112)" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12px" font-weight="400" text-anchor="start">catalog, chat, cart</text>
+</g>
+<g>
+<rect x="258" y="44" width="184" height="68" rx="8" fill="rgb(255, 255, 255)" stroke="rgb(31, 36, 48)" stroke-width="1.2px"/>
+<text x="272" y="63" fill="rgb(88, 96, 112)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10px" font-weight="500" letter-spacing="0.8px" text-anchor="start">LAMBDA</text>
+<text x="430" y="63" text-anchor="end" fill="rgb(42, 86, 165)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10px" font-weight="500" letter-spacing="0.6px">PUBLIC</text>
+<text x="272" y="85" fill="rgb(31, 36, 48)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14.5px" font-weight="500" text-anchor="start">chat</text>
+<text x="272" y="102" fill="rgb(88, 96, 112)" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12px" font-weight="400" text-anchor="start">page backend, agent host</text>
+</g>
+<g>
+<rect x="490" y="44" width="184" height="68" rx="8" fill="rgb(245, 244, 239)" stroke="rgba(31, 36, 48, 0.34)" stroke-width="1.2px" stroke-dasharray="5px, 4px"/>
+<text x="504" y="63" fill="rgb(88, 96, 112)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10px" font-weight="500" letter-spacing="0.8px" text-anchor="start">EXTERNAL</text>
+<text x="504" y="85" fill="rgb(31, 36, 48)" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15px" font-weight="600" text-anchor="start">Anthropic API</text>
+<text x="504" y="102" fill="rgb(88, 96, 112)" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12px" font-weight="400" text-anchor="start">claude-haiku-5-5</text>
+</g>
+<g>
+<rect x="490" y="160" width="184" height="68" rx="8" fill="rgb(236, 234, 226)" stroke="rgba(31, 36, 48, 0.34)" stroke-width="1.2px"/>
+<text x="504" y="179" fill="rgb(88, 96, 112)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10px" font-weight="500" letter-spacing="0.8px" text-anchor="start">DYNAMODB</text>
+<text x="504" y="201" fill="rgb(31, 36, 48)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14.5px" font-weight="500" text-anchor="start">chat-usage</text>
+<text x="504" y="218" fill="rgb(88, 96, 112)" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12px" font-weight="400" text-anchor="start">daily counters</text>
+</g>
+<g>
+<rect x="26" y="276" width="184" height="68" rx="20" fill="rgb(227, 235, 250)" stroke="rgb(42, 86, 165)" stroke-width="1.2px"/>
+<text x="40" y="295" fill="rgb(88, 96, 112)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10px" font-weight="500" letter-spacing="0.8px" text-anchor="start">OUTSIDE AGENT</text>
+<text x="40" y="317" fill="rgb(31, 36, 48)" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15px" font-weight="600" text-anchor="start">Buyer's agent</text>
+<text x="40" y="334" fill="rgb(88, 96, 112)" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12px" font-weight="400" text-anchor="start">any MCP client</text>
+</g>
+<g>
+<rect x="258" y="276" width="184" height="68" rx="8" fill="rgb(255, 255, 255)" stroke="rgba(31, 36, 48, 0.34)" stroke-width="1.2px"/>
+<text x="272" y="295" fill="rgb(88, 96, 112)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10px" font-weight="500" letter-spacing="0.8px" text-anchor="start">AGENTCORE</text>
+<text x="430" y="295" text-anchor="end" fill="rgb(42, 86, 165)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10px" font-weight="500" letter-spacing="0.6px">PUBLIC</text>
+<text x="272" y="317" fill="rgb(31, 36, 48)" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15px" font-weight="600" text-anchor="start">Gateway</text>
+<text x="272" y="334" fill="rgb(88, 96, 112)" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12px" font-weight="400" text-anchor="start">MCP, authorizer NONE</text>
+</g>
+<g>
+<rect x="490" y="276" width="184" height="68" rx="8" fill="rgb(255, 255, 255)" stroke="rgb(31, 36, 48)" stroke-width="1.2px"/>
+<text x="504" y="295" fill="rgb(88, 96, 112)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10px" font-weight="500" letter-spacing="0.8px" text-anchor="start">LAMBDA</text>
+<text x="504" y="317" fill="rgb(31, 36, 48)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14.5px" font-weight="500" text-anchor="start">gateway</text>
+<text x="504" y="334" fill="rgb(88, 96, 112)" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12px" font-weight="400" text-anchor="start">limits of the public entrance</text>
+</g>
+<g>
+<rect x="722" y="160" width="184" height="68" rx="8" fill="rgb(255, 255, 255)" stroke="rgb(31, 36, 48)" stroke-width="1.2px"/>
+<text x="736" y="179" fill="rgb(88, 96, 112)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10px" font-weight="500" letter-spacing="0.8px" text-anchor="start">LAMBDA</text>
+<text x="736" y="201" fill="rgb(31, 36, 48)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14.5px" font-weight="500" text-anchor="start">intent</text>
+<text x="736" y="218" fill="rgb(88, 96, 112)" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12px" font-weight="400" text-anchor="start">creates orders, no URL</text>
+</g>
+<g>
+<rect x="954" y="160" width="184" height="68" rx="8" fill="rgb(236, 234, 226)" stroke="rgba(31, 36, 48, 0.34)" stroke-width="1.2px"/>
+<text x="968" y="179" fill="rgb(88, 96, 112)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10px" font-weight="500" letter-spacing="0.8px" text-anchor="start">DYNAMODB</text>
+<text x="968" y="201" fill="rgb(31, 36, 48)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14.5px" font-weight="500" text-anchor="start">intents</text>
+<text x="968" y="218" fill="rgb(88, 96, 112)" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12px" font-weight="400" text-anchor="start">orders and their statuses</text>
+</g>
+<g>
+<rect x="954" y="298" width="184" height="68" rx="8" fill="rgb(255, 255, 255)" stroke="rgb(31, 36, 48)" stroke-width="1.2px"/>
+<text x="968" y="317" fill="rgb(88, 96, 112)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10px" font-weight="500" letter-spacing="0.8px" text-anchor="start">LAMBDA</text>
+<text x="968" y="339" fill="rgb(31, 36, 48)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14.5px" font-weight="500" text-anchor="start">consumer</text>
+<text x="968" y="356" fill="rgb(88, 96, 112)" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12px" font-weight="400" text-anchor="start">writes the payment result</text>
+</g>
+<g>
+<rect x="26" y="436" width="184" height="68" rx="20" fill="rgb(227, 235, 250)" stroke="rgb(42, 86, 165)" stroke-width="1.2px"/>
+<text x="40" y="455" fill="rgb(88, 96, 112)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10px" font-weight="500" letter-spacing="0.8px" text-anchor="start">HUMAN</text>
+<text x="40" y="477" fill="rgb(31, 36, 48)" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15px" font-weight="600" text-anchor="start">Buyer</text>
+<text x="40" y="494" fill="rgb(88, 96, 112)" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12px" font-weight="400" text-anchor="start">approves and pays</text>
+</g>
+<g>
+<rect x="258" y="436" width="184" height="68" rx="8" fill="rgb(255, 255, 255)" stroke="rgb(31, 36, 48)" stroke-width="1.2px"/>
+<text x="272" y="455" fill="rgb(88, 96, 112)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10px" font-weight="500" letter-spacing="0.8px" text-anchor="start">LAMBDA</text>
+<text x="430" y="455" text-anchor="end" fill="rgb(42, 86, 165)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10px" font-weight="500" letter-spacing="0.6px">PUBLIC</text>
+<text x="272" y="477" fill="rgb(31, 36, 48)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14.5px" font-weight="500" text-anchor="start">approval</text>
+<text x="272" y="494" fill="rgb(88, 96, 112)" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12px" font-weight="400" text-anchor="start">the approval page</text>
+</g>
+<g>
+<rect x="490" y="436" width="184" height="68" rx="8" fill="rgb(245, 244, 239)" stroke="rgba(31, 36, 48, 0.34)" stroke-width="1.2px" stroke-dasharray="5px, 4px"/>
+<text x="504" y="455" fill="rgb(88, 96, 112)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10px" font-weight="500" letter-spacing="0.8px" text-anchor="start">EXTERNAL</text>
+<text x="504" y="477" fill="rgb(31, 36, 48)" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15px" font-weight="600" text-anchor="start">MONEI</text>
+<text x="504" y="494" fill="rgb(88, 96, 112)" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12px" font-weight="400" text-anchor="start">hosted page, test mode</text>
+</g>
+<g>
+<rect x="722" y="436" width="184" height="68" rx="8" fill="rgb(255, 255, 255)" stroke="rgb(31, 36, 48)" stroke-width="1.2px"/>
+<text x="736" y="455" fill="rgb(88, 96, 112)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10px" font-weight="500" letter-spacing="0.8px" text-anchor="start">LAMBDA</text>
+<text x="894" y="455" text-anchor="end" fill="rgb(42, 86, 165)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10px" font-weight="500" letter-spacing="0.6px">PUBLIC</text>
+<text x="736" y="477" fill="rgb(31, 36, 48)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14.5px" font-weight="500" text-anchor="start">webhook</text>
+<text x="736" y="494" fill="rgb(88, 96, 112)" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12px" font-weight="400" text-anchor="start">receives MONEI callbacks</text>
+</g>
+<g>
+<rect x="954" y="436" width="184" height="68" rx="8" fill="rgb(255, 255, 255)" stroke="rgba(31, 36, 48, 0.34)" stroke-width="1.2px"/>
+<text x="968" y="455" fill="rgb(88, 96, 112)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10px" font-weight="500" letter-spacing="0.8px" text-anchor="start">SQS</text>
+<text x="968" y="477" fill="rgb(31, 36, 48)" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15px" font-weight="600" text-anchor="start">payment-events</text>
+<text x="968" y="494" fill="rgb(88, 96, 112)" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12px" font-weight="400" text-anchor="start">payment event queue</text>
+</g>
+<g>
+<rect x="954" y="552" width="184" height="68" rx="8" fill="rgb(255, 255, 255)" stroke="rgba(31, 36, 48, 0.34)" stroke-width="1.2px"/>
+<text x="968" y="571" fill="rgb(88, 96, 112)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10px" font-weight="500" letter-spacing="0.8px" text-anchor="start">SQS</text>
+<text x="968" y="593" fill="rgb(31, 36, 48)" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15px" font-weight="600" text-anchor="start">DLQ</text>
+<text x="968" y="610" fill="rgb(88, 96, 112)" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12px" font-weight="400" text-anchor="start">events that did not reconcile</text>
+</g>
+<g>
+<rect x="722" y="552" width="184" height="68" rx="8" fill="rgb(255, 255, 255)" stroke="rgba(31, 36, 48, 0.34)" stroke-width="1.2px"/>
+<text x="736" y="571" fill="rgb(88, 96, 112)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10px" font-weight="500" letter-spacing="0.8px" text-anchor="start">CLOUDWATCH + SNS</text>
+<text x="736" y="593" fill="rgb(31, 36, 48)" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15px" font-weight="600" text-anchor="start">Alarm and e-mail</text>
+<text x="736" y="610" fill="rgb(88, 96, 112)" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12px" font-weight="400" text-anchor="start">monei-lab-dlq-not-empty</text>
+</g>
+<g>
+<rect x="26" y="680" width="184" height="68" rx="8" fill="rgb(236, 234, 226)" stroke="rgba(31, 36, 48, 0.34)" stroke-width="1.2px"/>
+<text x="40" y="699" fill="rgb(88, 96, 112)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10px" font-weight="500" letter-spacing="0.8px" text-anchor="start">SSM</text>
+<text x="40" y="721" fill="rgb(31, 36, 48)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14.5px" font-weight="500" text-anchor="start">Parameter Store</text>
+<text x="40" y="738" fill="rgb(88, 96, 112)" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12px" font-weight="400" text-anchor="start">four secrets</text>
+</g>
+<g>
+<rect x="258" y="680" width="184" height="68" rx="8" fill="rgb(255, 255, 255)" stroke="rgba(31, 36, 48, 0.34)" stroke-width="1.2px"/>
+<text x="272" y="699" fill="rgb(88, 96, 112)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10px" font-weight="500" letter-spacing="0.8px" text-anchor="start">IAM</text>
+<text x="272" y="721" fill="rgb(31, 36, 48)" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15px" font-weight="600" text-anchor="start">Roles</text>
+<text x="272" y="738" fill="rgb(88, 96, 112)" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12px" font-weight="400" text-anchor="start">one per function</text>
+</g>
+<g>
+<rect x="490" y="680" width="184" height="68" rx="8" fill="rgb(255, 255, 255)" stroke="rgba(31, 36, 48, 0.34)" stroke-width="1.2px"/>
+<text x="504" y="699" fill="rgb(88, 96, 112)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10px" font-weight="500" letter-spacing="0.8px" text-anchor="start">CLOUDWATCH</text>
+<text x="504" y="721" fill="rgb(31, 36, 48)" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15px" font-weight="600" text-anchor="start">Logs</text>
+<text x="504" y="738" fill="rgb(88, 96, 112)" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12px" font-weight="400" text-anchor="start">one log group per function</text>
+</g>
+<g>
+<rect x="722" y="680" width="184" height="68" rx="8" fill="rgb(245, 244, 239)" stroke="rgba(31, 36, 48, 0.34)" stroke-width="1.2px" stroke-dasharray="5px, 4px"/>
+<text x="736" y="699" fill="rgb(88, 96, 112)" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10px" font-weight="500" letter-spacing="0.8px" text-anchor="start">TOOL</text>
+<text x="736" y="721" fill="rgb(31, 36, 48)" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15px" font-weight="600" text-anchor="start">Terraform</text>
+<text x="736" y="738" fill="rgb(88, 96, 112)" font-family="'Geist', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12px" font-weight="400" text-anchor="start">all infrastructure as code</text>
+</g>
+</svg>
